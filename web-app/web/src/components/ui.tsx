@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { DonationStatus, Food, OfferStatus } from '../api/types';
 import { DONATION_STATUS, FOOD_META, GLYPHS, OFFER_STATUS } from '../lib/meta';
 import { useStore } from '../store';
+import { pageTransition } from '../lib/motion';
 
 export function Glyph({ name, size = 16, className = '' }: { name: string; size?: number; className?: string }) {
   return (
@@ -187,7 +188,7 @@ export function useHashPath(): string {
   const read = () => (location.hash.replace(/^#/, '') || '/');
   const [p, setP] = useState(read);
   useEffect(() => {
-    const on = () => setP(read());
+    const on = () => { const next = read(); pageTransition(() => setP(next)); };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);

@@ -9,7 +9,19 @@
   --radius: 6px; --bar: 56px; --gutter: clamp(16px, 3vw, 48px);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
+  /* motion tokens (values from Astryx motion foundations: `astryx docs motion`). Every animation below uses only these. */
+  --motion-enter: 310ms;                            /* Astryx --duration-medium-min: page change, reveal */
+  --motion-exit: 175ms;                             /* Astryx --duration-exit (= --duration-fast): leaving page */
+  --motion-ease-enter: cubic-bezier(.24, 1, .4, 1); /* Astryx --ease-entrance */
+  --motion-ease-exit: cubic-bezier(.3, 0, .6, .6);  /* Astryx --ease-exit */
+  --motion-distance: 8px;                           /* rise of entering content */
+  --motion-stagger: 40ms;                           /* per item in a reveal batch, at most --motion-stagger-max steps */
+  --motion-stagger-max: 6;
 }
+/* reduced motion (data-motion follows prefers-reduced-motion, lib/motion.ts): no movement and instant under a mouse;
+   under a finger an opacity-only cross-fade of at most 200 ms (Astryx "Respecting user preferences"). */
+:root[data-motion="off"] { --motion-distance: 0px; --motion-enter: 0ms; --motion-exit: 0ms; --motion-stagger: 0ms; }
+@media (pointer: coarse) { :root[data-motion="off"] { --motion-enter: 130ms; --motion-exit: 130ms; } }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--paper); color: var(--ink); font: clamp(15px, .85rem + .2vw, 17px)/1.5 var(--font); }
 body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
@@ -264,7 +276,7 @@ dialog.modal::backdrop { background: rgba(31, 27, 22, .28); }
 .dv-mk span { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--ok); border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--ok); }
 
 /* ---------- reduced motion & small screens ---------- */
-[data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after { animation: none !important; transition: none !important; }
+[data-motion="off"] *:not([data-reveal]), [data-motion="off"] *::before, [data-motion="off"] *::after { animation: none !important; transition: none !important; }
 @media (max-width: 1023px) {
   .page.split { display: block; height: auto; }
   .page.split > .page-body { overflow: visible; }
@@ -292,3 +304,41 @@ dialog.modal::backdrop { background: rgba(31, 27, 22, .28); }
   .cap-row .btn { margin-bottom: 0; }
 }
 input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+
+/* ---------- owner / legal footer: hidden until the visitor scrolls past the very end (components/SiteFooter.tsx) ---------- */
+.foot-sentinel { height: 32px; }
+.foot-skip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; font: inherit; font-size: .8rem; background: var(--paper); color: var(--ink); border: 1px solid var(--line-2); border-radius: 4px; padding: 0; }
+.foot-skip:focus { position: static; width: auto; height: auto; clip: auto; overflow: visible; display: block; margin: 0 var(--gutter) var(--s2); padding: 6px 10px; }
+.site-foot[hidden] { display: none; }
+.site-foot { background: var(--cream); border-top: 1px solid var(--line); color: var(--ink-2); font-size: .8rem; line-height: 1.5; }
+.site-foot-in { padding: var(--s3) var(--gutter) var(--s4); max-width: 88ch; display: grid; gap: var(--s0); }
+.site-foot-title { font-size: .8rem; font-weight: 600; color: var(--ink); outline: none; }
+.site-foot p, .site-foot ul { margin: 0; }
+.site-foot ul { padding-left: 1.2em; display: grid; gap: 2px; }
+.site-foot a { color: var(--ink-2); text-underline-offset: 2px; text-decoration-color: var(--line-2); }
+.site-foot a:hover { color: var(--ink); }
+.site-foot details { border-top: 1px solid var(--line); padding: 4px 0; }
+.site-foot details:first-of-type { margin-top: var(--s1); }
+.site-foot summary { cursor: pointer; color: var(--ink); padding: 2px 0; }
+.site-foot details[open] > :not(summary) { margin: 4px 0 6px; }
+.site-foot-date { margin-top: var(--s1) !important; color: var(--ink-3); }
+
+/* ---------- motion: page changes and scroll reveal (lib/motion.ts, lib/reveal.ts); timing from the motion tokens only ---------- */
+@keyframes rise-in { from { opacity: 0; transform: translateY(var(--motion-distance)); } }
+@keyframes fade-out { to { opacity: 0; } }
+/* page change (View Transitions): the top bar and the map hold still, the main content cross-fades and rises */
+.topbar { view-transition-name: topbar; }
+main { view-transition-name: page; }
+.split-map { view-transition-name: map; }
+::view-transition-old(root), ::view-transition-new(root),
+::view-transition-group(map), ::view-transition-new(map) { animation: none; }
+::view-transition-group(*), ::view-transition-old(topbar), ::view-transition-new(topbar) { animation-duration: var(--motion-exit); }
+::view-transition-old(page), ::view-transition-old(map) { animation: fade-out var(--motion-exit) var(--motion-ease-exit) both; }
+::view-transition-new(page) { animation: rise-in var(--motion-enter) var(--motion-ease-enter) both; }
+/* fallback where the API is missing: the new page's content fades in (never the map) */
+main.page-enter .page-body, main.page-enter .landing { animation: rise-in var(--motion-enter) var(--motion-ease-enter) both; }
+/* scroll reveal: once per element; the stagger is the element's place in its batch, capped */
+[data-reveal] { transition: opacity var(--motion-enter) var(--motion-ease-enter), transform var(--motion-enter) var(--motion-ease-enter);
+  transition-delay: calc(min(var(--reveal-i, 0), var(--motion-stagger-max)) * var(--motion-stagger)); }
+[data-reveal="out"] { opacity: 0; transform: translateY(var(--motion-distance)); }
+@media print { [data-reveal="out"] { opacity: 1; transform: none; } }

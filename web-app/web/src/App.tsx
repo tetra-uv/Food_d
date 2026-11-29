@@ -6,6 +6,8 @@ import Landing, { homeOf } from './screens/Landing';
 import { LocalNotice } from './components/LocalControls';
 import { RoleMenu, SettingsMenu } from './components/Menus';
 import { IS_LOCAL } from './backend';
+import SiteFooter from './components/SiteFooter';
+import { startReveal } from './lib/reveal';
 import type { DonationView } from './screens/coord/Donations';
 
 const Overview = lazy(() => import('./screens/coord/Overview'));
@@ -83,6 +85,7 @@ export default function App() {
   const refreshError = useStore((s) => s.refreshError);
   const path = useHashPath();
   useEffect(() => { void useStore.getState().init(); }, []);
+  useEffect(() => startReveal(document.getElementById('root') ?? document.body), []);
 
   if (phase === 'boot') return <div className="boot" role="status">Loading CommunityBridge…</div>;
   if (phase === 'fatal') return (
@@ -101,6 +104,7 @@ export default function App() {
           {session ? <Routes path={path} /> : <Landing />}
         </Suspense>
       </main>
+      <SiteFooter path={path} />
       <Toasts />
     </>
   );

@@ -10,6 +10,11 @@
 </p>
 
 <p align="center">
+  <a href="web-app/docs/video/brag.mp4"><img alt="Watch the 14-second launch video" src="web-app/docs/video/brag.jpg" width="900"></a><br>
+  <sub><b>▶ <a href="web-app/docs/video/brag.mp4">Watch the 14-second video</a></b> · live at <a href="https://communitybridge-ashy.vercel.app">communitybridge-ashy.vercel.app</a></sub>
+</p>
+
+<p align="center">
   <img alt="React 18" src="https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <img alt="C++17" src="https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white">
